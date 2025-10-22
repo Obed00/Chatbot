@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ACES & ELESA Portal - Student</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="interface.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebarPanel">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-university"></i>
+                </div>
+            </div>
+            <div class="sidebar-menu">
+                <a href="#" class="menu-item active" id="dashboardLink" data-section="dashboardSection">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="#" class="menu-item" id="materialsLink" data-section="materialsSection">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Course Materials</span>
+                </a>
+
+                <a href="#" class="menu-item" id="assignmentsLink" data-section="assignmentsSection">
+                    <i class="fas fa-tasks"></i>
+                    <span>Assignments</span>
+                </a>
+
+                <a href="#" class="menu-item" id="chatbotLink" data-section="chatbotSection">
+                    <i class="fas fa-robot"></i>
+                    <span>Chatbot</span>
+                </a>
+
+            </div>
+        </div>
+
+        <!-- PDF Viewer Modal (hidden by default) -->
+        <div id="pdfViewerModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+            <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 id="pdfViewerTitle" class="text-xl font-semibold">PDF Viewer</h2>
+                    <button id="closePdfViewer" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div id="pdfViewerContent" class="prose max-w-none" style="max-height: 70vh; overflow-y: auto;">
+                    <!-- PDF content will be loaded here -->
+                </div>
+                <div class="mt-4 flex justify-end">
+                    <button id="askBotPdfViewer" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">Ask Bot</button>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- Main Content -->
+        <div class="main-content" style="flex: 1; display: flex; flex-direction: column;">
+            <div class="topbar">
+                <h2>Dashboard</h2>
+                <div class="user-profile">
+                    <span id="userName">Loading...</span>
+                    <div class="user-avatar" id="userAvatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-area" style="flex: 1; overflow-y: auto;">
+                <!-- Dashboard Section -->
+                <div id="dashboardSection">
+                    <!-- Welcome Card -->
+                    <div class="welcome-card">
+                        <h1>Welcome back, <span id="greetingName">User</span> <span id="roleBadge" class="role-badge student-badge">Student</span></h1>
+                        <p id="welcomeMessage">Here's what's happening in your dashboard today</p>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon student">
+                                <i class="fas fa-book-open"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="coursesCount">5</h3>
+                                <p>Current Courses</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon lecturer">
+                                <i class="fas fa-tasks"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="tasksCount">0</h3>
+                                <p>Pending Tasks</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activities -->
+                    <div class="recent-activities mb-6">
+                        <h2>Recent Activities</h2>
+                        <div id="activitiesList">
+                            <!-- Activities will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course Materials Section -->
+                <div id="materialsSection" class="hidden">
+                    <div class="bg-white rounded-lg shadow p-6 mb-6">
+                        <h2 class="text-xl font-semibold mb-4">Course Materials</h2>
+                        <div id="materialsList" class="mb-4">
+                            <!-- Materials list will be loaded here -->
+                        </div>
+                        <div id="materialsNavigation" class="flex justify-between items-center">
+                            <button id="prevMaterial" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 disabled:bg-gray-400" disabled>Previous</button>
+                            <span id="materialInfo" class="text-gray-700">No materials loaded</span>
+                            <button id="nextMaterial" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 disabled:bg-gray-400" disabled>Next</button>
+                        </div>
+                        <embed id="materialsPdfViewer" style="display:none; width:100%; height:600px;" type="application/pdf">
+                            
+                    </div>
+                </div>
+
+                <!-- Assignments Section -->
+                <div id="assignmentsSection" class="hidden">
+                    <div class="bg-white rounded-lg shadow p-6 mb-6">
+                        <h2 class="text-xl font-semibold mb-4">Assignments</h2>
+                        <ul id="studentAssignmentsList" class="list-disc list-inside text-blue-600 mb-4">
+                            <!-- Assignments will be loaded here -->
+                        </ul>
+
+                        <!-- Student Assignment Upload Form -->
+                        <form id="studentAssignmentForm" enctype="multipart/form-data" class="border-t pt-4">
+                            <h3 class="text-lg font-semibold mb-2">Submit Assignment</h3>
+                            <div class="mb-3">
+                                <label for="assignmentSelect" class="block font-medium mb-1">Select Assignment:</label>
+                                <select id="assignmentSelect" name="assignment_id" required class="w-full border rounded px-3 py-2">
+                                    <option value="">-- Select an assignment --</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="pdfInput" class="block font-medium mb-1">Upload File:</label>
+                                <input type="file" id="pdfInput" name="file" required class="w-full" />
+                                <button type="button" onclick="displayPDF()" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 mt-2">Preview PDF</button>
+                            </div>
+                            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">Submit</button>
+                        </form>
+                        <embed id="pdfViewer" style="display:none; width:100%; height:600px;" type="application/pdf">
+                    </div>
+                </div>
+
+                <!-- Chatbot Section (restored for sidebar chat history display) -->
+                <div id="chatbotSection" class="hidden">
+                    <div class="bg-white rounded-lg shadow p-6 mb-6">
+                        <h2 class="text-xl font-semibold mb-4">Chatbot</h2>
+                        <div id="chatMessages" class="border rounded p-4 mb-4 h-64 overflow-y-auto bg-gray-50"></div>
+                        <form id="chatForm">
+                            <input type="text" id="chatInput" placeholder="Type your message..." class="w-full border rounded px-3 py-2" required>
+                            <button type="submit" class="mt-2 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Send</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        fetch('get_user.php')
+            .then((res) => res.json())
+            .then((data) => {
+                if (data.success) {
+                    document.getElementById('userName').textContent = data.name;
+                    let greetingText = data.name;
+                    if (data.studentId) {
+                        greetingText += ` (Index: ${data.studentId})`;
+                    }
+                    document.getElementById('greetingName').textContent = greetingText;
+                    // Optionally show role badge
+                    document.getElementById('roleBadge').textContent =
+                        data.role.charAt(0).toUpperCase() + data.role.slice(1);
+                    document.getElementById('roleBadge').className = 'role-badge ' + data.role + '-badge';
+                } else {
+                    document.getElementById('userName').textContent = 'Guest';
+                    document.getElementById('greetingName').textContent = 'User';
+                }
+            });
+    </script>
+    <script>
+        let studentMaterials = [];
+        let currentPage = 0;
+        const itemsPerPage = 5;
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            function fetchStudentMaterials() {
+                fetch('get_materials_student.php')
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            studentMaterials = data.materials;
+                            if (studentMaterials.length > 0) {
+                                currentPage = 0;
+                                displayMaterialsList();
+                                updateNavigation();
+                            } else {
+                                document.getElementById('materialsList').innerHTML = '<p class="text-center text-gray-500">No materials available for your level.</p>';
+                                document.getElementById('materialInfo').textContent = 'No materials';
+                            }
+                        } else {
+                            document.getElementById('materialsList').innerHTML = '<p class="text-center text-gray-500">Failed to load materials.</p>';
+                            document.getElementById('materialInfo').textContent = 'Error loading materials';
+                        }
+                    })
+                    .catch(() => {
+                        document.getElementById('materialsList').innerHTML = '<p class="text-center text-gray-500">Error loading materials.</p>';
+                        document.getElementById('materialInfo').textContent = 'Error loading materials';
+                    });
+            }
+
+            function displayMaterialsList() {
+                const materialsList = document.getElementById('materialsList');
+                const startIndex = currentPage * itemsPerPage;
+                const endIndex = Math.min(startIndex + itemsPerPage, studentMaterials.length);
+                const materialsToShow = studentMaterials.slice(startIndex, endIndex);
+
+                let html = '<div class="grid gap-4">';
+                materialsToShow.forEach(material => {
+                    const fileUrl = `get_material_file.php?material_id=${material.id}`;
+                    const fileExt = material.filename.split('.').pop().toLowerCase();
+                    const fileIcon = getFileIcon(fileExt);
+                    const progressStatus = material.progress_status;
+                    const progressClass = getProgressClass(progressStatus);
+                    const progressText = getProgressText(progressStatus);
+
+                    // Supported file types for preview
+                    const previewable = ['pdf','doc','docx','ppt','pptx','xls','xlsx','txt'].includes(fileExt);
+
+                    html += `
+                        <div class="p-4 border rounded-lg hover:bg-gray-50">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center space-x-3">
+                                    <div class="text-2xl">${fileIcon}</div>
+                                    <div>
+                                        <h3 class="font-semibold text-gray-800">${material.title}</h3>
+                                        <p class="text-sm text-gray-600">${material.description}</p>
+                                        <p class="text-xs text-gray-500">Uploaded: ${new Date(material.uploaded_at).toLocaleDateString()}</p>
+                                    </div>
+                                </div>
+                                <span class="px-2 py-1 text-xs rounded-full ${progressClass}">${progressText}</span>
+                            </div>
+
+                                ${previewable ? `
+                                <button class="view-btn bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600 transition" data-material-id="${material.id}" data-title="${material.title}" data-filename="${material.filename}">
+                                    <i class="fas fa-file-alt mr-2"></i>View
+                                </button>
+                                ` : ''}
+                                <a href="${fileUrl}" download class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition">
+                                    <i class="fas fa-download mr-2"></i>Download
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+
+                materialsList.innerHTML = html;
+                document.getElementById('materialInfo').textContent = `Showing ${startIndex + 1}-${endIndex} of ${studentMaterials.length} materials`;
+
+         
+
+                // Add event listeners for View buttons
+                document.querySelectorAll('.view-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const materialId = e.target.closest('.view-btn').dataset.materialId;
+                        const title = e.target.closest('.view-btn').dataset.title;
+                        const filename = e.target.closest('.view-btn').dataset.filename;
+                        openPdfViewer(materialId, title, filename);
+                    });
+                });
+
+      
+
+
+
+            // Close PDF viewer modal
+            document.getElementById('closePdfViewer').addEventListener('click', () => {
+                closePdfViewer();
+            });
+
+            // Function to open PDF viewer modal
+            window.openPdfViewer = function(materialId, title, filename) {
+                console.log('Opening PDF viewer for:', materialId, title, filename);
+                const viewerModal = document.getElementById('pdfViewerModal');
+                const viewerTitle = document.getElementById('pdfViewerTitle');
+                const viewerContent = document.getElementById('pdfViewerContent');
+
+                // Show modal
+                viewerModal.classList.remove('hidden');
+                console.log('Modal should be visible now');
+
+                // Set title
+                viewerTitle.textContent = title;
+
+                // Show loading indicator
+                viewerContent.innerHTML = '<p class="text-center text-gray-500">Loading preview...</p>';
+
+                const fileUrl = `get_material_file.php?material_id=${materialId}`;
+                const fileExt = filename.split('.').pop().toLowerCase();
+
+                if (fileExt === 'pdf') {
+                    // Use PDF.js for PDF preview
+                    viewerContent.innerHTML = '<p class="text-center text-gray-500">Loading PDF...</p>';
+                    console.log('Loading PDF with PDF.js');
+                    const loadingTask = pdfjsLib.getDocument(fileUrl);
+                    loadingTask.promise.then(pdf => {
+                        console.log('PDF loaded successfully');
+                        viewerTitle.textContent = `${title} (${pdf.numPages} pages)`;
+                        viewerContent.innerHTML = ''; // Clear loading message
+                        const container = document.createElement('div');
+                        container.style.display = 'flex';
+                        container.style.flexDirection = 'column';
+                        container.style.alignItems = 'center';
+                        container.style.gap = '10px';
+                        viewerContent.appendChild(container);
+
+                        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                            pdf.getPage(pageNum).then(page => {
+                                const scale = 1.2; // Adjust scale for readability
+                                const viewport = page.getViewport({ scale });
+                                const canvas = document.createElement('canvas');
+                                canvas.width = viewport.width;
+                                canvas.height = viewport.height;
+                                canvas.style.border = '1px solid #ccc';
+                                canvas.style.maxWidth = '100%';
+                                canvas.style.height = 'auto';
+                                const context = canvas.getContext('2d');
+                                const renderContext = {
+                                    canvasContext: context,
+                                    viewport: viewport
+                                };
+                                page.render(renderContext);
+                                container.appendChild(canvas);
+                                console.log(`PDF page ${pageNum} rendered`);
+                            }).catch(pageError => {
+                                console.error(`Error rendering page ${pageNum}:`, pageError);
+                            });
+                        }
+                    }).catch(error => {
+                        console.error('PDF loading failed:', error);
+                        viewerContent.innerHTML = '<div class="text-center text-red-600 mt-4">Failed to load PDF preview.</div>';
+                    });
+                } else if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(fileExt)) {
+                    console.log('Loading image file');
+                    viewerContent.innerHTML = `<img src="${fileUrl}" alt="${title}" style="max-width:100%; height:auto; display:block; margin:0 auto;" onerror="console.error('Image failed to load')">`;
+                } else if (fileExt === 'txt') {
+                    console.log('Loading text file');
+                    fetch(fileUrl)
+                        .then(response => {
+                            console.log('Text file response:', response);
+                            if (!response.ok) throw new Error('Failed to load file: ' + response.status);
+                            return response.text();
+                        })
+                        .then(text => {
+                            console.log('Text file loaded successfully');
+                            viewerContent.innerHTML = `<pre style="white-space: pre-wrap; word-wrap: break-word; max-height: 600px; overflow-y: auto;">${text}</pre>`;
+                        })
+                        .catch(error => {
+                            console.error('Text file loading error:', error);
+                            viewerContent.innerHTML = `<p class="text-red-500">Error loading text file: ${error.message}</p>`;
+                        });
+                } else {
+                    console.log('Unsupported file type');
+                    viewerContent.innerHTML = `<p class="text-gray-500">Preview not available for this file type. <a href="${fileUrl}" download class="text-blue-500 underline">Download</a> to view.</p>`;
+                }
+            }
+
+            // Function to close PDF viewer modal
+            function closePdfViewer() {
+                const viewerModal = document.getElementById('pdfViewerModal');
+                viewerModal.classList.add('hidden');
+            }
+
+            // Add event listener for Ask Bot button in PDF viewer
+            document.getElementById('askBotPdfViewer').addEventListener('click', () => {
+                openChatbotInModal('pdfViewerModal', 'pdfViewerContent');
+            });
+            }
+
+            function getFileIcon(extension) {
+                const iconMap = {
+                    'pdf': '📄',
+                    'doc': '📝',
+                    'docx': '📝',
+                    'txt': '📄',
+                    'jpg': '🖼️',
+                    'jpeg': '🖼️',
+                    'png': '🖼️',
+                    'gif': '🖼️',
+                    'ppt': '📊',
+                    'pptx': '📊',
+                    'xls': '📈',
+                    'xlsx': '📈',
+                    'zip': '📦',
+                    'rar': '📦'
+                };
+                return iconMap[extension] || '📄';
+            }
+
+            function updateNavigation() {
+                const prevBtn = document.getElementById('prevMaterial');
+                const nextBtn = document.getElementById('nextMaterial');
+                const totalPages = Math.ceil(studentMaterials.length / itemsPerPage);
+
+                prevBtn.disabled = currentPage === 0;
+                nextBtn.disabled = currentPage === totalPages - 1;
+            }
+
+            document.getElementById('prevMaterial').addEventListener('click', () => {
+                if (currentPage > 0) {
+                    currentPage--;
+                    displayMaterialsList();
+                    updateNavigation();
+                }
+            });
+
+            document.getElementById('nextMaterial').addEventListener('click', () => {
+                const totalPages = Math.ceil(studentMaterials.length / itemsPerPage);
+                if (currentPage < totalPages - 1) {
+                    currentPage++;
+                    displayMaterialsList();
+                    updateNavigation();
+                }
+            });
+
+            fetchStudentMaterials();
+        });
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const studentAssignmentsList = document.getElementById('studentAssignmentsList');
+
+            function fetchStudentAssignments() {
+                fetch('get_assignments_student.php')
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            studentAssignmentsList.innerHTML = '';
+                            data.assignments.forEach(assignment => {
+                                const li = document.createElement('li');
+                                const link = document.createElement('a');
+                                link.href = `uploads/${assignment.filename}`;
+                                link.textContent = assignment.title + ' (Due: ' + assignment.due_date + ')';
+                                link.target = '_blank';
+                                link.rel = 'noopener noreferrer';
+                                li.appendChild(link);
+                                studentAssignmentsList.appendChild(li);
+                            });
+                        } else {
+                            studentAssignmentsList.innerHTML = '<li>Failed to load assignments.</li>';
+                        }
+                    })
+                    .catch(() => {
+                        studentAssignmentsList.innerHTML = '<li>Error loading assignments.</li>';
+                    });
+            }
+
+            fetchStudentAssignments();
+        });
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const studentAssignmentsList = document.getElementById('studentAssignmentsList');
+            const assignmentSelect = document.getElementById('assignmentSelect');
+            const studentAssignmentForm = document.getElementById('studentAssignmentForm');
+            const assignmentFileInput = document.getElementById('pdfInput'); // Use correct input id
+
+            function fetchStudentAssignments() {
+                fetch('get_assignments_student.php')
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            studentAssignmentsList.innerHTML = '';
+                            assignmentSelect.innerHTML = '<option value="">-- Select an assignment --</option>';
+                            data.assignments.forEach(assignment => {
+                                // Populate assignments list
+                                const li = document.createElement('li');
+                                const link = document.createElement('a');
+                                link.href = `uploads/${assignment.filename}`;
+                                link.textContent = assignment.title + ' (Due: ' + assignment.due_date + ')';
+                                link.target = '_blank';
+                                link.rel = 'noopener noreferrer';
+                                li.appendChild(link);
+                                studentAssignmentsList.appendChild(li);
+
+                                // Populate select dropdown
+                                const option = document.createElement('option');
+                                option.value = assignment.id;
+                                option.textContent = assignment.title + ' (Due: ' + assignment.due_date + ')';
+                                assignmentSelect.appendChild(option);
+                            });
+
+                            // Update pending tasks count to number of assignments
+                            const tasksCount = document.getElementById('tasksCount');
+                            tasksCount.textContent = data.assignments.length;
+                        } else {
+                            studentAssignmentsList.innerHTML = '<li>Failed to load assignments.</li>';
+                        }
+                    })
+                    .catch(() => {
+                        studentAssignmentsList.innerHTML = '<li>Error loading assignments.</li>';
+                    });
+            }
+
+            studentAssignmentForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                if (!assignmentSelect.value) {
+                    alert('Please select an assignment.');
+                    return;
+                }
+
+                if (assignmentFileInput.files.length === 0) {
+                    alert('Please select a file to upload.');
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append('assignment_id', assignmentSelect.value);
+                formData.append('file', assignmentFileInput.files[0]);
+
+                fetch('upload_assignment_student.php', {
+                    method: 'POST',
+                    body: formData,
+                })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('Assignment submitted successfully.');
+                            studentAssignmentForm.reset();
+                        } else {
+                            alert('Failed to submit assignment: ' + (data.message || 'Unknown error'));
+                        }
+                    })
+                    .catch(() => {
+                        alert('Error submitting assignment.');
+                    });
+            });
+
+            fetchStudentAssignments();
+        });
+    </script>
+    <script>
+        document.getElementById('chatForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, 'user');
+            input.value = '';
+
+            // Show typing indicator
+            showTypingIndicator();
+
+            // Send to API
+            fetch('chat_api.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: message })
+            })
+            .then(res => res.json())
+            .then(data => {
+                // Hide typing indicator
+                hideTypingIndicator();
+
+                if (data.reply) {
+                    addMessage(data.reply, 'bot');
+                } else if (data.error) {
+                    addMessage('Sorry, I encountered an error: ' + data.error, 'bot');
+                } else {
+                    addMessage('I\'m sorry, I couldn\'t process your request right now.', 'bot');
+                }
+            })
+            .catch(err => {
+                hideTypingIndicator();
+                addMessage('I\'m having trouble connecting right now. Please try again.', 'bot');
+            });
+        });
+
+        function addMessage(message, sender) {
+            const messages = document.getElementById('chatMessages');
+
+            // Create message container
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${sender}`;
+
+            // Create avatar
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = sender === 'user' ? '👤' : '🤖';
+
+            // Create message bubble
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            bubble.textContent = message;
+
+            // Assemble message
+            if (sender === 'user') {
+                messageDiv.appendChild(bubble);
+                messageDiv.appendChild(avatar);
+            } else {
+                messageDiv.appendChild(avatar);
+                messageDiv.appendChild(bubble);
+            }
+
+            messages.appendChild(messageDiv);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const messages = document.getElementById('chatMessages');
+
+            // Remove existing typing indicator
+            hideTypingIndicator();
+
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.id = 'typingIndicator';
+
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = '🤖';
+
+            const typingText = document.createElement('span');
+            typingText.textContent = 'Bot is typing';
+
+            const dots = document.createElement('div');
+            dots.className = 'typing-dots';
+            for (let i = 0; i < 3; i++) {
+                const dot = document.createElement('span');
+                dots.appendChild(dot);
+            }
+
+            typingDiv.appendChild(avatar);
+            typingDiv.appendChild(typingText);
+            typingDiv.appendChild(dots);
+
+            messages.appendChild(typingDiv);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+    </script>
+    <script>
+        // Sidebar navigation: show floating widget only on materials; open full-page chat with history on Chatbot
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuItems = document.querySelectorAll('.menu-item');
+            const sections = document.querySelectorAll('[id$="Section"]');
+
+            function showSection(sectionId) {
+                sections.forEach(section => {
+                    if (section.id === sectionId) {
+                        section.classList.remove('hidden');
+                    } else {
+                        section.classList.add('hidden');
+                    }
+                });
+
+                menuItems.forEach(item => {
+                    if (item.dataset.section === sectionId) {
+                        item.classList.add('active');
+                    } else {
+                        item.classList.remove('active');
+                    }
+                });
+
+                // Update topbar title
+                const titleMap = {
+                    dashboardSection: 'Dashboard',
+                    materialsSection: 'Course Materials',
+                    assignmentsSection: 'Assignments',
+                    chatbotSection: 'Chatbot'
+                };
+                document.querySelector('.topbar h2').textContent = titleMap[sectionId] || 'Dashboard';
+
+                // No floating widget to toggle
+
+                // If opening the Chatbot sidebar page, fetch and render previous history
+                if (sectionId === 'chatbotSection') {
+                    const messagesDiv = document.getElementById('chatMessages');
+                    messagesDiv.innerHTML = '<div class="text-sm text-gray-500">Loading chat history...</div>';
+                    fetch('chat_api.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({})
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        messagesDiv.innerHTML = '';
+                        if (data.history && Array.isArray(data.history)) {
+                            data.history.forEach(item => {
+                                if (item.message) {
+                                    const userDiv = document.createElement('div');
+                                    userDiv.className = 'chat-message user';
+                                    userDiv.innerHTML = '<div class="message-bubble">' + (item.message || '') + '</div>';
+                                    messagesDiv.appendChild(userDiv);
+                                }
+                                if (item.response) {
+                                    const botDiv = document.createElement('div');
+                                    botDiv.className = 'chat-message bot';
+                                    botDiv.innerHTML = '<div class="message-bubble">' + (item.response || '') + '</div>';
+                                    messagesDiv.appendChild(botDiv);
+                                }
+                            });
+                        } else if (data.reply) {
+                            const botDiv = document.createElement('div');
+                            botDiv.className = 'chat-message bot';
+                            botDiv.innerHTML = '<div class="message-bubble">' + data.reply + '</div>';
+                            messagesDiv.appendChild(botDiv);
+                        } else {
+                            messagesDiv.innerHTML = '<div class="text-sm text-gray-500">No chat history available.</div>';
+                        }
+                        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                    })
+                    .catch(() => {
+                        messagesDiv.innerHTML = '<div class="text-sm text-red-500">Failed to load chat history.</div>';
+                    });
+                }
+            }
+
+            menuItems.forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const sectionId = item.dataset.section;
+                    showSection(sectionId);
+                });
+            });
+
+            // Show dashboard by default
+            showSection('dashboardSection');
+            // no floating widget to toggle
+        });
+    </script>
+    <script>
+        // Learning modal functionality
+        function openLearningModal(materialId, title, filename) {
+            const modal = document.getElementById('learningModal');
+            const titleElem = document.getElementById('learningTitle');
+            const contentElem = document.getElementById('learningContent');
+            const progressStatusElem = document.getElementById('progressStatus');
+            const markReadingBtn = document.getElementById('markReading');
+            const markCompletedBtn = document.getElementById('markCompleted');
+
+            titleElem.textContent = title;
+            contentElem.innerHTML = '<p>Loading content...</p>';
+            progressStatusElem.textContent = 'Status: Loading...';
+
+            modal.classList.remove('hidden');
+
+            // Load content of the material
+
+            // Get current progress status for this material
+            const currentMaterial = studentMaterials.find(m => m.id == materialId);
+            const currentStatus = currentMaterial ? currentMaterial.progress_status : 'not_started';
+            progressStatusElem.textContent = `Status: ${getProgressText(currentStatus)}`;
+
+            // Set button states
+            markReadingBtn.disabled = currentStatus === 'reading' || currentStatus === 'completed';
+            markCompletedBtn.disabled = currentStatus === 'completed';
+
+            // Remove previous event listeners
+            markReadingBtn.replaceWith(markReadingBtn.cloneNode(true));
+            markCompletedBtn.replaceWith(markCompletedBtn.cloneNode(true));
+
+            // Reassign buttons after cloning
+            const newMarkReadingBtn = document.getElementById('markReading');
+            const newMarkCompletedBtn = document.getElementById('markCompleted');
+
+            // Store filename in button dataset
+            newMarkReadingBtn.dataset.filename = filename;
+            newMarkCompletedBtn.dataset.filename = filename;
+
+            newMarkReadingBtn.addEventListener('click', () => {
+                console.log('Mark as Reading clicked');
+                updateProgress(materialId, 'reading', progressStatusElem, newMarkReadingBtn, newMarkCompletedBtn).then(() => {
+                    openDocViewer(materialId, titleElem.textContent, newMarkReadingBtn.dataset.filename);
+                });
+            });
+
+            newMarkCompletedBtn.addEventListener('click', () => {
+                console.log('Mark as Completed clicked');
+                updateProgress(materialId, 'completed', progressStatusElem, newMarkReadingBtn, newMarkCompletedBtn).then(() => {
+                    openDocViewer(materialId, titleElem.textContent, newMarkCompletedBtn.dataset.filename);
+                });
+            });
+
+            // Close modal button
+            document.getElementById('closeLearningModal').addEventListener('click', () => {
+                modal.classList.add('hidden');
+            });
+
+            // Ask Bot button event
+            document.getElementById('askBotLearning').addEventListener('click', () => {
+                openChatbotInModal('learningModal', 'learningContent');
+            });
+        }
+
+        // Move these functions to top-level scope so all scripts can use them
+        function getProgressText(status) {
+            switch(status) {
+                case 'completed': return 'Completed';
+                case 'reading': return 'In Progress';
+                default: return 'Not Started';
+            }
+        }
+
+        function getProgressClass(status) {
+            switch(status) {
+                case 'completed': return 'bg-green-100 text-green-800';
+                case 'reading': return 'bg-yellow-100 text-yellow-800';
+                default: return 'bg-gray-100 text-gray-800';
+            }
+        }
+
+        function updateProgress(materialId, status, progressStatusElem, markReadingBtn, markCompletedBtn) {
+            console.log('Updating progress for material', materialId, 'to status', status);
+            return fetch('update_material_progress.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ material_id: materialId, status: status })
+            })
+            .then(res => {
+                console.log('Progress update response status:', res.status);
+                if (!res.ok) {
+                    throw new Error('HTTP ' + res.status + ': ' + res.statusText);
+                }
+                return res.json();
+            })
+            .then(data => {
+                console.log('Progress update response data:', data);
+                if (data.success) {
+                    progressStatusElem.textContent = `Status: ${getProgressText(status)}`;
+                    if (status === 'reading') {
+                        markReadingBtn.disabled = true;
+                        markCompletedBtn.disabled = false;
+                    } else if (status === 'completed') {
+                        markReadingBtn.disabled = true;
+                        markCompletedBtn.disabled = true;
+                    }
+                    // Update local studentMaterials array
+                    const material = studentMaterials.find(m => m.id == materialId);
+                    if (material) {
+                        material.progress_status = status;
+                    }
+                    // Refresh materials list to update progress badges
+                    displayMaterialsList();
+                } else {
+                    console.error('Progress update failed:', data.message);
+                    alert('Failed to update progress: ' + (data.message || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                console.error('Progress update error:', error);
+                alert('Error updating progress: ' + error.message);
+            });
+        }
+
+        // Document Viewer functionality using Microsoft Office Online Viewer
+        function openDocViewer(materialId, title, filename) {
+            const modal = document.getElementById('docViewerModal');
+            const titleElem = document.getElementById('docViewerTitle');
+            const progressStatusElem = document.getElementById('progressStatusDoc');
+            const markReadingBtn = document.getElementById('markReadingDoc');
+            const markCompletedBtn = document.getElementById('markCompletedDoc');
+
+            titleElem.textContent = title;
+            progressStatusElem.textContent = 'Status: Loading...';
+
+            // Use absolute URL for localhost
+            const fileUrl = window.location.origin + '/get_material_file.php?material_id=' + materialId;
+
+            // Remove previous iframe if exists
+            let oldIframe = document.getElementById('docViewerIframe');
+            if (oldIframe) {
+                oldIframe.remove();
+            }
+
+            // Create and insert iframe for viewing the material
+            const iframe = document.createElement('iframe');
+            iframe.id = 'docViewerIframe';
+            iframe.src = fileUrl;
+            iframe.style.width = '100%';
+            iframe.style.height = '600px';
+            iframe.style.border = '1px solid #ccc';
+            iframe.onload = function() {
+                // Optionally handle load event
+            };
+            // Insert iframe before progressStatusElem
+            progressStatusElem.parentNode.insertBefore(iframe, progressStatusElem);
+
+            modal.classList.remove('hidden');
+
+            // Get current progress status for this material
+            const currentMaterial = studentMaterials.find(m => m.id == materialId);
+            const currentStatus = currentMaterial ? currentMaterial.progress_status : 'not_started';
+            progressStatusElem.textContent = `Status: ${getProgressText(currentStatus)}`;
+
+            // Close modal button
+            document.getElementById('closeDocViewerModal').addEventListener('click', () => {
+                modal.classList.add('hidden');
+                // Remove iframe when closing
+                if (iframe) iframe.remove();
+            });
+
+            // Ask Bot button event
+            document.getElementById('askBotDocViewer').addEventListener('click', () => {
+                openChatbotInModal('docViewerModal', 'docViewerTitle');
+            });
+        }
+
+
+        
+    </script>
+  
+
+    <script>
+	// Chatbot: floating non-modal panel anchored inside modal content (doesn't overshadow PDF)
+	function openChatbotInModal(modalId, contentId) {
+		const modal = modalId ? document.getElementById(modalId) : null;
+		// Prefer inner modal container with class 'relative' (matches modal markup), fallback to content element or body
+		let host = null;
+		if (modal) host = modal.querySelector('.relative') || modal.firstElementChild;
+		if (!host && contentId) host = document.getElementById(contentId);
+		if (!host) host = document.body;
+
+		// Ensure host can position absolute children
+		const prevPos = getComputedStyle(host).position;
+		if (prevPos === 'static' || !host.style.position) host.style.position = 'relative';
+
+		const floatId = 'chatFloat_' + (modalId || 'global');
+		let float = host.querySelector('#' + floatId);
+		if (!float) {
+			float = document.createElement('div');
+			float.id = floatId;
+			Object.assign(float.style, {
+				position: 'absolute',
+				right: '16px',
+				bottom: '16px',
+				width: '360px',
+				maxHeight: '58vh',
+				background: '#ffffff',
+				border: '1px solid rgba(0,0,0,0.06)',
+				borderRadius: '10px',
+				boxShadow: '0 8px 20px rgba(2,6,23,0.12)',
+				display: 'flex',
+				flexDirection: 'column',
+				zIndex: 1200,
+				overflow: 'hidden',
+				fontFamily: 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial'
+			});
+
+			const hdr = document.createElement('div');
+			Object.assign(hdr.style, { padding: '8px 10px', background: '#0f172a', color: '#fff', display: 'flex', justifyContent: 'space-between', alignItems: 'center' });
+			const title = document.createElement('div');
+			title.textContent = 'Study Assistant';
+			title.style.fontWeight = '600';
+			title.style.fontSize = '14px';
+			hdr.appendChild(title);
+
+			const controls = document.createElement('div');
+			const minBtn = document.createElement('button');
+			minBtn.type = 'button'; minBtn.textContent = '—';
+			Object.assign(minBtn.style, { background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', marginRight: '8px' });
+			const closeBtn = document.createElement('button');
+			closeBtn.type = 'button'; closeBtn.textContent = '✕';
+			Object.assign(closeBtn.style, { background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer' });
+			controls.appendChild(minBtn); controls.appendChild(closeBtn);
+			hdr.appendChild(controls);
+
+			const msgs = document.createElement('div');
+			msgs.id = floatId + '_messages';
+			Object.assign(msgs.style, { padding: '10px', flex: '1 1 auto', overflowY: 'auto', background: '#f8fafc', display: 'flex', flexDirection: 'column', gap: '8px' });
+
+			const ftr = document.createElement('form');
+			ftr.id = floatId + '_form';
+			Object.assign(ftr.style, { display: 'flex', gap: '8px', padding: '8px', borderTop: '1px solid #eef2ff' });
+
+			const inp = document.createElement('input');
+			inp.type = 'text'; inp.id = floatId + '_input';
+			inp.placeholder = 'Ask about this material...';
+			Object.assign(inp.style, { flex: '1', padding: '8px', borderRadius: '8px', border: '1px solid #e5e7eb' });
+
+			const send = document.createElement('button');
+			send.type = 'submit'; send.textContent = 'Send';
+			Object.assign(send.style, { background: '#2563eb', color: '#fff', border: 'none', padding: '8px 12px', borderRadius: '8px', cursor: 'pointer' });
+
+			ftr.appendChild(inp); ftr.appendChild(send);
+
+			float.appendChild(hdr); float.appendChild(msgs); float.appendChild(ftr);
+			host.appendChild(float);
+
+			// handlers
+			closeBtn.addEventListener('click', () => { float.remove(); if (prevPos === 'static' || prevPos === '') host.style.position = ''; });
+			minBtn.addEventListener('click', () => {
+				const collapsed = msgs.style.display === 'none';
+				msgs.style.display = collapsed ? 'flex' : 'none';
+				ftr.style.display = collapsed ? 'flex' : 'none';
+				float.style.height = collapsed ? '' : '40px';
+			});
+			ftr.addEventListener('submit', (e) => {
+				e.preventDefault();
+				const q = inp.value.trim();
+				if (!q) return;
+				addChatbotMessage(q, 'user', floatId);
+				inp.value = '';
+				sendBotRequest(q, floatId);
+			});
+		} else {
+			// already present -> ensure visible
+			float.style.display = 'flex';
+		}
+
+		// attach material context if provided
+		if (contentId) {
+			const contentElem = document.getElementById(contentId);
+			let ctx = '';
+			if (contentElem) ctx = contentElem.innerText || contentElem.textContent || '';
+			float.dataset.materialContext = (ctx || '').substring(0, 2000);
+			addChatbotMessage('Context loaded for this material. Ask your question.', 'bot', float.id);
+		}
+
+		// focus input
+		const focusInput = document.getElementById(floatId + '_input');
+		if (focusInput) focusInput.focus();
+	}
+
+	// add message to floating panel or fallback to embedded chat area
+	function addChatbotMessage(message, sender, floatId = null) {
+		let target = null;
+		if (floatId) target = document.getElementById(floatId + '_messages');
+		if (!target) target = document.getElementById('chatbotMessages'); // embedded sidebar
+		if (!target) return;
+		const msgDiv = document.createElement('div');
+		Object.assign(msgDiv.style, { marginBottom: '8px', padding: '6px 8px', borderRadius: '8px', maxWidth: '84%', wordWrap: 'break-word' });
+		if (sender === 'user') {
+			msgDiv.style.backgroundColor = '#e6f4ea';
+			msgDiv.style.alignSelf = 'flex-end';
+			msgDiv.style.textAlign = 'right';
+			msgDiv.textContent = message;
+		} else {
+			msgDiv.style.backgroundColor = '#f1f5f9';
+			msgDiv.style.alignSelf = 'flex-start';
+			msgDiv.style.textAlign = 'left';
+			msgDiv.textContent = message;
+		}
+		target.appendChild(msgDiv);
+		target.scrollTop = target.scrollHeight;
+	}
+
+	// send to server; floatId optional to target specific floating panel's context/messages
+	function sendBotRequest(question, floatId = null) {
+		const floatEl = floatId ? document.getElementById(floatId) : null;
+		const materialContext = floatEl ? (floatEl.dataset.materialContext || '') : extractMaterialText();
+		const payload = { message: question, material_context: materialContext };
+
+		// add typing placeholder
+		addChatbotMessage('...', 'bot', floatId);
+
+		fetch('chat_api.php', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(payload)
+		})
+		.then(res => res.json())
+		.then(data => {
+			const target = floatId ? document.getElementById(floatId + '_messages') : document.getElementById('chatbotMessages');
+			if (!target) return;
+			const children = target.querySelectorAll('div');
+			if (children.length) {
+				children[children.length - 1].textContent = data.reply || data.error || 'No reply';
+				target.scrollTop = target.scrollHeight;
+			}
+		})
+		.catch(() => {
+			addChatbotMessage('Error connecting to chatbot service.', 'bot', floatId);
+		});
+	}
+         // Extract text from material currently displayed in modal
+         function extractMaterialText() {
+             // Try to extract text from PDF canvas or text content in modal
+             const pdfCanvas = document.getElementById('materialsPdfCanvas') || document.getElementById('pdfCanvas');
+             if (pdfCanvas) {
+                 // Use PDF.js text extraction if available
+                 // For now, return placeholder as full extraction requires async calls
+                 return 'Text content from PDF material (extraction to be implemented)';
+             }
+ 
+             // Try to get text from learningContent or materialsViewerContent
+             const learningContent = document.getElementById('learningContent');
+             if (learningContent) {
+                 return learningContent.innerText || '';
+             }
+ 
+             const materialsViewerContent = document.getElementById('materialsViewerContent');
+             if (materialsViewerContent) {
+                 return materialsViewerContent.innerText || '';
+             }
+ 
+             return '';
+         }
+     </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.14.305/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.14.305/pdf.worker.min.js';
+    </script>
+
+</body>
+</html>

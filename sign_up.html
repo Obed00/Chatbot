@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Sign Up</title>
+  <link rel="stylesheet" href="sign_up.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+</head>
+<body>
+     <div class="signup-container">
+        <div class="signup-header">
+            <div class="university-logo">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <h1>Create Account</h1>
+            <p>Join our university community</p>
+        </div>
+        
+        <div class="signup-form">
+            <form id="signupForm" action="sign_up.php" method="POST">
+                <!-- Role Selection -->
+                <div class="role-selector">
+                    <div class="role-option">
+                        <input type="radio" id="studentRole" name="role" value="student" checked>
+                        <label for="studentRole">
+                            <i class="fas fa-user-graduate"></i>
+                            Student
+                        </label>
+                    </div>
+                    <div class="role-option">
+                        <input type="radio" id="lecturerRole" name="role" value="lecturer">
+                        <label for="lecturerRole">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            Lecturer
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">First Name</label>
+                        <input type="text" id="firstName" name="firstname" class="form-control" placeholder="Enter first name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Last Name</label>
+                        <input type="text" id="lastName" name="lastname" class="form-control" placeholder="Enter last name" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" class="form-control" name="email" placeholder="Enter your email" required>
+                </div>
+                
+                <!-- Student-specific fields -->
+                <div id="studentFields">
+                    <div class="form-group">
+                        <label for="studentId">Student ID</label>
+                        <input type="text" id="studentId" name="studentId" class="form-control" placeholder="Enter your student ID">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="program">Study Program</label>
+                        <select id="program" name="program" class="form-control">
+                            <option value="" disabled selected>Select your program</option>
+                            <option value="Computer Engineering">Computer Engineering</option>
+                            <option value="Electrical Engineering">Electrical Engineering</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="level">Level</label>
+                        <select id="level" name="level" class="form-control">
+                            <option value="" disabled selected>Select your level</option>
+                            <option value="100">100 Level</option>
+                            <option value="200">200 Level</option>
+                            <option value="300">300 Level</option>
+                            <option value="400">400 Level</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Lecturer-specific fields -->
+                <div id="lecturerFields" class="hidden">
+                    <div class="form-group">
+                        <label for="lecturerId">Lecturer ID</label>
+                        <input type="text" id="lecturerId" name="lecturerId" class="form-control" placeholder="Enter your lecturer ID">                    </div>
+                   
+                </div>
+                
+               <div class="form-group">
+    <label for="password">Create Password</label>
+    <input type="password" id="password" name="password" class="form-control" placeholder="Create a password" required>
+    <i class="fas fa-eye password-toggle" id="togglePassword"></i>
+</div>
+
+<div class="form-group">
+    <label for="confirmPassword">Confirm Password</label>
+    <input type="password" id="confirmPassword" name="confirmPassword" class="form-control" placeholder="Confirm your password" required>
+    <i class="fas fa-eye password-toggle" id="toggleConfirmPassword"></i>
+</div>
+                
+                <div class="form-group">
+                    <input type="checkbox" id="terms" required>
+                    <label for="terms">I agree to the <a href="#" style="color: var(--primary)">Terms of Service</a> and <a href="#" style="color: var(--primary)">Privacy Policy</a></label>
+                </div>
+                
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Create Account</button>
+                </div>
+            </form>
+            
+            <div class="links">
+                Already have an account? <a href="login.html">Sign in instead</a>
+            </div>
+        </div>
+    </div>
+ <script src="sign_up.js"></script>
+</body>
+</html>
+

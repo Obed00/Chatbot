@@ -1,0 +1,108 @@
+<div id="lecturerSection" style="margin-top: 2rem; padding: 1rem; border: 1px solid #ccc; border-radius: 8px;">
+                    <h2>Lecturer Panel</h2>
+                    <p>Here you can add course materials and assignments for your students.</p>
+
+                    <form id="courseMaterialForm" style="background-color: #f9fafb; padding: 1rem; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                        <h3 style="margin-bottom: 1rem; color: #333;">Add Course Material</h3>
+                        <div style="margin-bottom: 1rem;">
+                            <label for="materialTitle" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Title:</label>
+                            <input type="text" id="materialTitle" name="materialTitle" required style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem;" />
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label for="materialDescription" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Description:</label>
+                            <textarea id="materialDescription" name="materialDescription" rows="3" required style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem;"></textarea>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label for="materialFile" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Upload File:</label>
+                            <input type="file" id="materialFile" name="materialFile" required style="font-size: 1rem;" />
+                        </div>
+                        <button type="submit" style="background-color: #2563eb; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: background-color 0.3s ease;">
+                            Add Material
+                        </button>
+                    </form>
+
+                    <form id="assignmentForm" style="margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;" enctype="multipart/form-data">
+                        <h3 style="flex-basis: 100%;">Give Assignment</h3>
+                        <div style="flex: 1 1 200px;">
+                            <label for="assignmentTitle">Title:</label><br />
+                            <input type="text" id="assignmentTitle" name="assignmentTitle" required style="width: 100%; padding: 0.5rem;" />
+                        </div>
+                        <div style="flex: 1 1 200px;">
+                            <label for="assignmentDescription">Description:</label><br />
+                            <textarea id="assignmentDescription" name="assignmentDescription" rows="3" required style="width: 100%; padding: 0.5rem;"></textarea>
+                        </div>
+                        <div style="flex: 1 1 150px;">
+                            <label for="dueDate">Due Date:</label><br />
+                            <input type="date" id="dueDate" name="dueDate" required style="width: 100%; padding: 0.5rem;" />
+                        </div>
+                        <div style="flex: 1 1 150px;">
+                            <label for="assignmentFile" style="display: block; font-weight: 600;">Upload File:</label>
+                            <input type="file" id="assignmentFile" name="assignmentFile" required style="font-size: 1rem;" />
+                        </div>
+                        <div>
+                            <button type="submit" style="padding: 0.5rem 1rem;">Assign</button>
+                        </div>
+                    </form>
+                </div>
+=======
+                
+>>>>>>> REPLACE
+```
+
+```
+<<<<<<< SEARCH
+                <!-- Posted Assignments Section -->
+                <div id="postedAssignments" style="margin-top: 2rem;">
+                    <h3>Your Posted Assignments</h3>
+                    <ul id="assignmentsList" style="list-style-type: disc; padding-left: 1.5rem; color: #374151; font-size: 1rem;">
+                        <!-- Assignments will be listed here -->
+                    </ul>
+                </div>
+
+                <!-- Lecturer Section: Add Course Material and Assignments -->
+                <div id="lecturerSection" style="margin-top: 2rem; padding: 1rem; border: 1px solid #ccc; border-radius: 8px;">
+                    <h2>Lecturer Panel</h2>
+                    <p>Here you can add course materials and assignments for your students.</p>
+
+                    <form id="courseMaterialForm" style="background-color: #f9fafb; padding: 1rem; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                        <h3 style="margin-bottom: 1rem; color: #333;">Add Course Material</h3>
+                        <div style="margin-bottom: 1rem;">
+                            <label for="materialTitle" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Title:</label>
+                            <input type="text" id="materialTitle" name="materialTitle" required style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem;" />
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label for="materialDescription" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Description:</label>
+                            <textarea id="materialDescription" name="materialDescription" rows="3" required style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem;"></textarea>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label for="materialFile" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Upload File:</label>
+                            <input type="file" id="materialFile" name="materialFile" required style="font-size: 1rem;" />
+                        </div>
+                        <button type="submit" style="background-color: #2563eb; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: background-color 0.3s ease;">
+                            Add Material
+                        </button>
+                    </form>
+
+                    <form id="assignmentForm" style="margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;" enctype="multipart/form-data">
+                        <h3 style="flex-basis: 100%;">Give Assignment</h3>
+                        <div style="flex: 1 1 200px;">
+                            <label for="assignmentTitle">Title:</label><br />
+                            <input type="text" id="assignmentTitle" name="assignmentTitle" required style="width: 100%; padding: 0.5rem;" />
+                        </div>
+                        <div style="flex: 1 1 200px;">
+                            <label for="assignmentDescription">Description:</label><br />
+                            <textarea id="assignmentDescription" name="assignmentDescription" rows="3" required style="width: 100%; padding: 0.5rem;"></textarea>
+                        </div>
+                        <div style="flex: 1 1 150px;">
+                            <label for="dueDate">Due Date:</label><br />
+                            <input type="date" id="dueDate" name="dueDate" required style="width: 100%; padding: 0.5rem;" />
+                        </div>
+                        <div style="flex: 1 1 150px;">
+                            <label for="assignmentFile" style="display: block; font-weight: 600;">Upload File:</label>
+                            <input type="file" id="assignmentFile" name="assignmentFile" required style="font-size: 1rem;" />
+                        </div>
+                        <div>
+                            <button type="submit" style="padding: 0.5rem 1rem;">Assign</button>
+                        </div>
+                    </form>
+                </div>

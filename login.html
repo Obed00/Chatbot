@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="login-container">
+    <h2>Student Login</h2>
+    <form id="loginForm" action="login.php" method="POST">
+      <label for="studentId">Student ID</label>
+      <input type="text" id="studentId" name="studentId" placeholder="Enter Student ID" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="Enter Password" required>
+
+      <button type="submit">Login</button>
+    </form>
+
+
+
+    <div class="extra-links">
+      <p>Don't have an account? <a href="sign_up.html">sign up</a></p>
+      <p><a href="lec.html">Lecturer? Click here</a></p>
+    </div>
+  </div>
+<script>
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault(); // Prevent default form submit
+
+    const form = e.target;
+    const formData = new FormData(form);
+
+    fetch('login.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            window.location.href = 'interface_student.html'; // Redirect on success
+        } else {
+            alert(data.message); // Show error on same page
+        }
+    })
+    .catch(() => alert('An error occurred. Please try again.'));
+});
+</script>
+</body>
+</html>

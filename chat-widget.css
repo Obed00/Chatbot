@@ -1,0 +1,61 @@
+:root{
+	--chat-accent:#2563eb;
+	--chat-bg:#ffffff;
+	--chat-text:#0f172a;
+	--chat-shadow: 0 8px 30px rgba(2,6,23,0.12);
+	--chat-z:100000;
+}
+.jay-chat-button{
+	position:fixed;
+	right:20px;
+	bottom:20px;
+	width:56px;
+	height:56px;
+	border-radius:50%;
+	background:var(--chat-accent);
+	color:#fff;
+	display:flex;
+	align-items:center;
+	justify-content:center;
+	box-shadow:var(--chat-shadow);
+	cursor:pointer;
+	z-index:var(--chat-z);
+	border:none;
+}
+.jay-chat-button:focus{outline:none}
+.jay-chat-popup{
+	position:fixed;
+	right:20px;
+	bottom:90px;
+	width:360px;
+	max-width:calc(100% - 40px);
+	height:520px;
+	max-height:80vh;
+	background:var(--chat-bg);
+	border-radius:12px;
+	box-shadow:var(--chat-shadow);
+	display:flex;
+	flex-direction:column;
+	overflow:hidden;
+	z-index:calc(var(--chat-z) + 1);
+	transform:translateY(12px);
+	opacity:0;
+	pointer-events:none;
+	transition:all .16s ease;
+}
+.jay-chat-popup.open{ transform:translateY(0); opacity:1; pointer-events:auto; }
+.jay-chat-header{ padding:12px 14px; background:linear-gradient(90deg,var(--chat-accent), #1e40af); color:#fff; display:flex; align-items:center; justify-content:space-between; }
+.jay-chat-title{ font-weight:600; font-size:14px; }
+.jay-chat-close{ background:transparent; border:none; color:#fff; font-size:16px; cursor:pointer; }
+.jay-chat-body{ padding:12px; flex:1 1 auto; overflow:auto; background:#f8fafc; display:flex; flex-direction:column; gap:8px; }
+.jay-chat-message{ display:flex; max-width:100%; }
+.jay-chat-message.user{ justify-content:flex-end; }
+.jay-chat-bubble{ padding:8px 10px; border-radius:10px; background:#e6eefc; color:var(--chat-text); font-size:13px; max-width:78%; word-wrap:break-word; }
+.jay-chat-message.user .jay-chat-bubble{ background:var(--chat-accent); color:#fff; }
+.jay-chat-footer{ display:flex; gap:8px; padding:10px; border-top:1px solid #eef2f7; }
+.jay-chat-input{ flex:1; padding:8px 10px; border-radius:8px; border:1px solid #e6eefc; font-size:14px; }
+.jay-chat-send{ background:var(--chat-accent); color:#fff; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; }
+@media (max-width:520px){
+	.jay-chat-popup{ right:12px; left:12px; bottom:84px; width:auto; height:66vh; }
+	.jay-chat-button{ right:12px; bottom:12px; }
+}

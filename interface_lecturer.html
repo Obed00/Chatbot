@@ -1,0 +1,831 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ACES & ELESA Portal - Lecturer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="interface.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-university"></i>
+                </div>
+            </div>
+            <div class="sidebar-menu">
+                <a href="#" class="menu-item active" id="dashboardLink" title="Dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="menu-item" id="materialsLink" title="Materials">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Materials</span>
+                </a>
+                <a href="#" class="menu-item" id="submissionsLink" title="Submissions">
+                    <i class="fas fa-file-upload"></i>
+                    <span>Submissions</span>
+                </a>
+                <a href="#" class="menu-item" id="assignmentsLink" title="Assignments">
+                    <i class="fas fa-tasks"></i>
+                    <span>Assignments</span>
+                </a>
+                <a href="manage_knowledge_base.php" class="menu-item" id="knowledgeBaseLink" title="Knowledge Base">
+                    <i class="fas fa-book"></i>
+                    <span>Knowledge Base</span>
+                </a>
+                <a href="#" class="menu-item" id="chatbotLink" title="Chatbot">
+                    <i class="fas fa-robot"></i>
+                    <span>Chatbot</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="topbar">
+                <h2>Dashboard</h2>
+                <div class="user-profile">
+                    <span id="userName">Loading...</span>
+                    <div class="user-avatar" id="userAvatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-area px-6 py-4 bg-gray-50 rounded-lg shadow-md">
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Section HTML templates
+            const sectionHTML = {
+                dashboardSection: `<div id="dashboardSection">
+                    <!-- Welcome Card -->
+                    <div class="welcome-card mb-6 p-6 bg-white rounded-lg shadow">
+                        <h1 class="text-2xl font-semibold">Welcome back, <span id="greetingName">User</span> <span id="roleBadge" class="role-badge lecturer-badge">Lecturer</span></h1>
+                        <p id="welcomeMessage" class="text-gray-600 mt-2">Here's what's happening in your dashboard today</p>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="stats-grid grid grid-cols-2 gap-6 mb-6">
+                        <div class="stat-card bg-white rounded-lg shadow p-4 flex items-center gap-4">
+                            <div class="stat-icon lecturer text-blue-600 text-3xl">
+                                <i class="fas fa-book-open"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="coursesCount" class="cursor-pointer text-blue-600 underline text-xl font-semibold">0</h3>
+                                <p class="text-gray-600">Materials Uploaded</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-card bg-white rounded-lg shadow p-4 flex items-center gap-4">
+                            <div class="stat-icon lecturer text-blue-600 text-3xl">
+                                <i class="fas fa-tasks"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="tasksCount" class="text-xl font-semibold">3</h3>
+                                <p class="text-gray-600">Assignments</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>`,
+                materialsSection: `<div id="materialsSection" style="display: none;">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h2 class="text-xl font-semibold mb-4">Materials</h2>
+                        <form id="courseMaterialForm" style="background-color: #f9fafb; padding: 1rem; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                            <h3 style="margin-bottom: 1rem; color: #333;">Add Course Material</h3>
+                            <div style="margin-bottom: 1rem;">
+                                <label for="materialTitle" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Title:</label>
+<input type="text" id="materialTitle" name="title" required style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem;" />
+                            </div>
+                            <div style="margin-bottom: 1rem;">
+                                <label for="materialDescription" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Description:</label>
+<textarea id="materialDescription" name="description" rows="3" required style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem;"></textarea>
+                            </div>
+                            <div style="margin-bottom: 1rem;">
+                                <label for="materialLevel" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Level:</label>
+<select id="materialLevel" name="level" required style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem;">
+                                    <option value="">Select Level</option>
+                                    <option value="100">Level 100</option>
+                                    <option value="200">Level 200</option>
+                                    <option value="300">Level 300</option>
+                                    <option value="400">Level 400</option>
+                                </select>
+                            </div>
+                            <div style="margin-bottom: 1rem;">
+                                <label for="materialProgram" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Program:</label>
+                                <select id="materialProgram" name="program" required style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem;">
+                                    <option value="">Select Program</option>
+                                    <option value="Computer Engineering">Computer Engineering</option>
+                                    <option value="Electrical Engineering">Electrical Engineering</option>
+                                </select>
+                            </div>
+                            <div style="margin-bottom: 1rem;">
+                                <label for="materialFile" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Upload File:</label>
+<input type="file" id="materialFile" name="file" required style="font-size: 1rem;" accept=".pdf,.doc,.docx,.pptx,.jpg,.jpeg,.png" />
+                            </div>
+                            <button type="submit" style="background-color: #2563eb; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: background-color 0.3s ease;">
+                                Add Material
+                            </button>
+                        </form>
+                        <div id="postedMaterials" style="margin-top: 1rem;">
+                            <h3>Your Posted Materials</h3>
+                            <ul id="materialsList" style="list-style-type: disc; padding-left: 1.5rem;">
+                                <!-- Materials will be listed here -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>`,
+                submissionsSection: `<div id="submissionsSection" style="display: none;">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h2 class="text-xl font-semibold mb-2">Student Submissions</h2>
+                        <div id="submissionsList">
+                            <!-- Submissions will be populated here -->
+                        </div>
+                    </div>
+                </div>`,
+                assignmentsSection: `<div id="assignmentsSection" style="display: none;">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h2 class="text-xl font-semibold mb-2">Your Assignments</h2>
+                        <form id="assignmentForm" style="margin-top: 2rem;" enctype="multipart/form-data">
+                            <h3>Give Assignment</h3>
+                            <div>
+                                <label for="assignmentTitle">Title:</label><br />
+<input type="text" id="assignmentTitle" name="title" required style="width: 100%; padding: 0.5rem;" />
+                            </div>
+                            <div>
+                                <label for="assignmentDescription">Description:</label><br />
+<textarea id="assignmentDescription" name="description" rows="3" required style="width: 100%; padding: 0.5rem;"></textarea>
+                            </div>
+                            <div>
+                                <label for="dueDate">Due Date:</label><br />
+<input type="date" id="dueDate" name="due_date" required style="width: 100%; padding: 0.5rem;" />
+                            </div>
+                            <div>
+                                <label for="assignmentLevel" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Level:</label>
+<select id="assignmentLevel" name="level" required style="width: 100%; padding: 0.5rem;">
+                                    <option value="">Select Level</option>
+                                    <option value="100">Level 100</option>
+                                    <option value="200">Level 200</option>
+                                    <option value="300">Level 300</option>
+                                    <option value="400">Level 400</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="assignmentProgram" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Program:</label>
+                                <select id="assignmentProgram" name="program" required style="width: 100%; padding: 0.5rem;">
+                                    <option value="">Select Program</option>
+                                    <option value="Computer Engineering">Computer Engineering</option>
+                                    <option value="Electrical Engineering">Electrical Engineering</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="assignmentFile" style="display: block; font-weight: 600; margin-top: 1rem;">Upload File:</label>
+<input type="file" id="assignmentFile" name="file" required style="font-size: 1rem;" />
+                            </div>
+                            <button type="submit" style="margin-top: 0.5rem; padding: 0.5rem 1rem;">Assign</button>
+                        </form>
+                        <div id="assignmentsList">
+                            <!-- Assignments will be populated here -->
+                        </div>
+                    </div>
+                </div>`,
+                knowledgeBaseSection: `<div id="knowledgeBaseSection" style="display: none;">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h2 class="text-xl font-semibold mb-4">Knowledge Base</h2>
+                        <p class="text-gray-700 mb-4">Manage the knowledge base for the chatbot.</p>
+                        <a href="manage_knowledge_base.php" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Go to Knowledge Base</a>
+                    </div>
+                </div>`,
+                chatbotSection: `<div id="chatbotSection" style="display: none;">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h2 class="text-xl font-semibold mb-4">Chatbot</h2>
+                        <div id="chatMessages" class="border rounded p-4 mb-4 h-64 overflow-y-auto bg-gray-50"></div>
+                        <form id="chatForm">
+                            <input type="text" id="chatInput" placeholder="Type your message..." class="w-full border rounded px-3 py-2" required>
+                            <button type="submit" class="mt-2 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Send</button>
+                        </form>
+                    </div>
+                </div>`
+            };
+
+            // Create all sections
+            Object.values(sectionHTML).forEach(html => {
+                document.querySelector('.content-area').insertAdjacentHTML('beforeend', html);
+            });
+
+            // Fetch user data
+            fetch('get_user.php')
+                .then((res) => res.json())
+                .then((data) => {
+                    if (data.success) {
+                        document.getElementById('userName').textContent = data.name;
+                        document.getElementById('greetingName').textContent = data.name;
+                        // Optionally show role badge
+                        document.getElementById('roleBadge').textContent =
+                            data.role.charAt(0).toUpperCase() + data.role.slice(1);
+                        document.getElementById('roleBadge').className = 'role-badge ' + data.role + '-badge';
+                    } else {
+                        document.getElementById('userName').textContent = 'Guest';
+                        document.getElementById('greetingName').textContent = 'User';
+                    }
+                });
+
+            // Array to hold posted materials
+            let postedMaterials = [];
+
+            // Array to hold posted assignments
+            let postedAssignments = [];
+
+            function updateMaterialsList() {
+                const materialsList = document.getElementById('materialsList');
+                materialsList.innerHTML = '';
+                postedMaterials.forEach((material, index) => {
+                    const li = document.createElement('li');
+                    // Show title, description and file link if available
+                    let fileLink = '';
+                    if (material.filename && material.filename !== '') {
+                        fileLink = ` - <a href="uploads/${material.filename}" target="_blank" rel="noopener noreferrer">${material.filename}</a>`;
+                    }
+                    // Add delete button
+                    const deleteButton = document.createElement('button');
+                    deleteButton.textContent = 'Delete';
+                    deleteButton.style.marginLeft = '1rem';
+                    deleteButton.style.color = 'red';
+                    deleteButton.style.cursor = 'pointer';
+                    deleteButton.addEventListener('click', () => {
+                        if (confirm('Are you sure you want to delete this material?')) {
+                            fetch('delete_material.php', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/x-www-form-urlencoded',
+                                },
+                                body: `material_id=${encodeURIComponent(material.id)}`,
+                            })
+                                .then((res) => res.json())
+                                .then((data) => {
+                                    if (data.success) {
+                                        alert('Material deleted successfully');
+                                        // Remove material from postedMaterials array and update list
+                                        postedMaterials.splice(index, 1);
+                                        updateMaterialsList();
+                                    } else {
+                                        alert('Failed to delete material: ' + (data.message || 'Unknown error'));
+                                    }
+                                })
+                                .catch((err) => {
+                                    alert('Error deleting material: ' + err.message);
+                                });
+                        }
+                    });
+
+                    li.innerHTML = `${material.title} (Level ${material.level}): ${material.description}${fileLink}`;
+                    li.appendChild(deleteButton);
+                    materialsList.appendChild(li);
+                });
+                // Update courses count to number of materials
+                const coursesCount = document.getElementById('coursesCount');
+                coursesCount.textContent = postedMaterials.length;
+            }
+
+            // Fetch materials from backend API
+            function fetchMaterials() {
+                fetch('get_materials.php')
+                    .then((res) => res.json())
+                    .then((data) => {
+                        if (data.success) {
+                            postedMaterials = data.materials;
+                            updateMaterialsList();
+                        } else {
+                            alert('Failed to load materials: ' + (data.message || 'Unknown error'));
+                        }
+                    })
+                    .catch((err) => {
+                        alert('Error fetching materials: ' + err.message);
+                    });
+            }
+
+            // Update assignments count
+            function updateAssignmentsCount(assignmentsByLevel) {
+                const tasksCount = document.getElementById('tasksCount');
+                const totalAssignments = Object.values(assignmentsByLevel).reduce((sum, levelPrograms) => {
+                    return sum + Object.values(levelPrograms).reduce((programSum, assignments) => programSum + assignments.length, 0);
+                }, 0);
+                tasksCount.textContent = totalAssignments;
+            }
+
+            // Fetch assignments from backend API
+            function fetchAssignments() {
+                fetch('get_assignments.php')
+                    .then((res) => res.json())
+                    .then((data) => {
+                        if (data.success) {
+                            postedAssignments = data.assignments;
+                            updateAssignmentsCount(data.assignments);
+                            updateAssignmentsList(data.assignments);
+                        } else {
+                            alert('Failed to load assignments: ' + (data.message || 'Unknown error'));
+                        }
+                    })
+                    .catch((err) => {
+                        alert('Error fetching assignments: ' + err.message);
+                    });
+            }
+
+            // Update assignments list with level grouping
+            function updateAssignmentsList(assignmentsByLevel) {
+                const assignmentsList = document.getElementById('assignmentsList');
+                assignmentsList.innerHTML = '';
+
+                // Create level tabs
+                const levels = ['100', '200', '300', '400'];
+                const tabsContainer = document.createElement('div');
+                tabsContainer.className = 'level-tabs mb-4 flex space-x-2';
+
+                levels.forEach(level => {
+                    const tab = document.createElement('button');
+                    tab.className = 'level-tab px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300';
+                    tab.textContent = `Level ${level} (${assignmentsByLevel[level]?.length || 0})`;
+                    tab.dataset.level = level;
+                    tab.addEventListener('click', () => showLevelAssignments(level, assignmentsByLevel));
+                    tabsContainer.appendChild(tab);
+                });
+
+                assignmentsList.appendChild(tabsContainer);
+
+                // Show all assignments initially
+                showAllAssignments(assignmentsByLevel);
+            }
+
+            // Show assignments for a specific level
+            function showLevelAssignments(level, assignmentsByLevel) {
+                const assignmentsTable = document.getElementById('assignmentsTable');
+                if (!assignmentsTable) return;
+
+                assignmentsTable.innerHTML = '';
+
+                const levelPrograms = assignmentsByLevel[level] || {};
+                const programs = Object.keys(levelPrograms);
+                let hasAssignments = false;
+
+                programs.forEach(program => {
+                    const assignments = levelPrograms[program] || [];
+                    if (assignments.length > 0) {
+                        hasAssignments = true;
+
+                        // Add program header
+                        const programHeader = document.createElement('tr');
+                        programHeader.className = 'bg-blue-50';
+                        programHeader.innerHTML = `
+                            <td colspan="4" class="border px-4 py-2 font-semibold">
+                                ${program} - ${assignments.length} assignment(s)
+                            </td>
+                        `;
+                        assignmentsTable.appendChild(programHeader);
+
+                        // Add assignments for this program
+                        assignments.forEach((assignment) => {
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td class="border px-4 py-2">${assignment.title}</td>
+                                <td class="border px-4 py-2">${assignment.description}</td>
+                                <td class="border px-4 py-2">
+                                    <a href="uploads/${assignment.filename}" target="_blank" rel="noopener noreferrer">
+                                        ${assignment.filename}
+                                    </a>
+                                </td>
+                                <td class="border px-4 py-2">${new Date(assignment.due_date).toLocaleDateString()}</td>
+                            `;
+                            assignmentsTable.appendChild(row);
+                        });
+                    }
+                });
+
+                if (!hasAssignments) {
+                    assignmentsTable.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="border px-4 py-2 text-center text-gray-500">
+                                No assignments for Level ${level}
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                // Update active tab
+                document.querySelectorAll('.level-tab').forEach(tab => {
+                    tab.classList.remove('bg-blue-500', 'text-white');
+                    tab.classList.add('bg-gray-200');
+                });
+                document.querySelector(`.level-tab[data-level="${level}"]`).classList.add('bg-blue-500', 'text-white');
+            }
+
+            // Show all assignments (default view)
+            function showAllAssignments(assignmentsByLevel) {
+                const assignmentsTable = document.createElement('table');
+                assignmentsTable.className = 'min-w-full bg-white border border-gray-300';
+                assignmentsTable.id = 'assignmentsTable';
+
+                // Add table header
+                assignmentsTable.innerHTML = `
+                    <thead>
+                        <tr>
+                            <th class="border px-4 py-2">Title</th>
+                            <th class="border px-4 py-2">Description</th>
+                            <th class="border px-4 py-2">File</th>
+                            <th class="border px-4 py-2">Due Date</th>
+                        </tr>
+                    </thead>
+                `;
+
+                const tbody = document.createElement('tbody');
+                assignmentsTable.appendChild(tbody);
+
+                const levels = ['100', '200', '300', '400'];
+                let hasAssignments = false;
+
+                levels.forEach(level => {
+                    const levelPrograms = assignmentsByLevel[level] || {};
+                    const programs = Object.keys(levelPrograms);
+                    let levelAssignmentCount = 0;
+
+                    programs.forEach(program => {
+                        const assignments = levelPrograms[program] || [];
+                        if (assignments.length > 0) {
+                            hasAssignments = true;
+                            levelAssignmentCount += assignments.length;
+
+                            // Add program header
+                            const programHeader = document.createElement('tr');
+                            programHeader.className = 'bg-blue-50';
+                            programHeader.innerHTML = `
+                                <td colspan="4" class="border px-4 py-2 font-semibold">
+                                    Level ${level} - ${program} - ${assignments.length} assignment(s)
+                                </td>
+                            `;
+                            tbody.appendChild(programHeader);
+
+                            // Add assignments for this program
+                            assignments.forEach((assignment) => {
+                                const row = document.createElement('tr');
+                                row.innerHTML = `
+                                    <td class="border px-4 py-2">${assignment.title}</td>
+                                    <td class="border px-4 py-2">${assignment.description}</td>
+                                    <td class="border px-4 py-2">
+                                        <a href="uploads/${assignment.filename}" target="_blank" rel="noopener noreferrer">
+                                            ${assignment.filename}
+                                        </a>
+                                    </td>
+                                    <td class="border px-4 py-2">${new Date(assignment.due_date).toLocaleDateString()}</td>
+                                `;
+                                tbody.appendChild(row);
+                            });
+                        }
+                    });
+
+                    if (levelAssignmentCount > 0) {
+                        // Add level header
+                        const headerRow = document.createElement('tr');
+                        headerRow.className = 'bg-blue-100';
+                        headerRow.innerHTML = `
+                            <td colspan="4" class="border px-4 py-2 font-semibold">
+                                Level ${level} - ${levelAssignmentCount} assignment(s)
+                            </td>
+                        `;
+                        tbody.insertBefore(headerRow, tbody.firstChild);
+                    }
+                });
+
+                if (!hasAssignments) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="border px-4 py-2 text-center text-gray-500">
+                                No assignments posted yet
+                            </td>
+                        </tr>
+                    `;
+                }
+
+                document.getElementById('assignmentsList').appendChild(assignmentsTable);
+
+                // Set first tab as active if there are assignments
+                const firstLevelWithAssignments = levels.find(level => {
+                    const levelPrograms = assignmentsByLevel[level] || {};
+                    return Object.values(levelPrograms).some(assignments => assignments.length > 0);
+                });
+                if (firstLevelWithAssignments) {
+                    document.querySelector(`.level-tab[data-level="${firstLevelWithAssignments}"]`).classList.add('bg-blue-500', 'text-white');
+                }
+            }
+
+            // Fetch student submissions from backend API
+            function fetchSubmissions() {
+                fetch('get_student_assignments.php')
+                    .then((res) => res.json())
+                    .then((data) => {
+                        if (data.success) {
+                            updateSubmissionsList(data.submissions);
+                        } else {
+                            alert('Failed to load submissions: ' + (data.message || 'Unknown error'));
+                        }
+                    })
+                    .catch((err) => {
+                        alert('Error fetching submissions: ' + err.message);
+                    });
+            }
+
+            // Update submissions list with level grouping
+            function updateSubmissionsList(submissionsByLevel) {
+                const submissionsList = document.getElementById('submissionsList');
+                submissionsList.innerHTML = '';
+
+                // Create level tabs
+                const levels = ['100', '200', '300', '400'];
+                const tabsContainer = document.createElement('div');
+                tabsContainer.className = 'level-tabs mb-4 flex space-x-2';
+
+                levels.forEach(level => {
+                    const tab = document.createElement('button');
+                    tab.className = 'level-tab px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300';
+                    tab.textContent = `Level ${level} (${submissionsByLevel[level]?.length || 0})`;
+                    tab.dataset.level = level;
+                    tab.addEventListener('click', () => showLevelSubmissions(level, submissionsByLevel));
+                    tabsContainer.appendChild(tab);
+                });
+
+                submissionsList.appendChild(tabsContainer);
+
+                // Show all submissions initially
+                showAllSubmissions(submissionsByLevel);
+            }
+
+            // Show submissions for a specific level
+            function showLevelSubmissions(level, submissionsByLevel) {
+                const submissionsTable = document.getElementById('submissionsTable');
+                if (!submissionsTable) return;
+
+                submissionsTable.innerHTML = '';
+
+                const submissions = submissionsByLevel[level] || [];
+
+                if (submissions.length === 0) {
+                    submissionsTable.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="border px-4 py-2 text-center text-gray-500">
+                                No submissions for Level ${level}
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                submissions.forEach((submission) => {
+                    const row = document.createElement('tr');
+                    const isLate = submission.is_late ? 'Late' : 'On Time';
+                    const statusClass = submission.is_late ? 'text-red-600 font-semibold' : 'text-green-600';
+                    row.innerHTML = `
+                        <td class="border px-4 py-2">${submission.student_index}</td>
+                        <td class="border px-4 py-2">${submission.student_name}</td>
+                        <td class="border px-4 py-2">${submission.assignment_title}</td>
+                        <td class="border px-4 py-2">
+                            <a href="uploads/student_assignments/${submission.filename}" target="_blank" rel="noopener noreferrer">
+                                ${submission.filename}
+                            </a>
+                        </td>
+                        <td class="border px-4 py-2">${new Date(submission.uploaded_at).toLocaleString()}</td>
+                        <td class="border px-4 py-2 ${statusClass}">${isLate}</td>
+                    `;
+                    submissionsTable.appendChild(row);
+                });
+
+                // Update active tab
+                document.querySelectorAll('.level-tab').forEach(tab => {
+                    tab.classList.remove('bg-blue-500', 'text-white');
+                    tab.classList.add('bg-gray-200');
+                });
+                document.querySelector(`.level-tab[data-level="${level}"]`).classList.add('bg-blue-500', 'text-white');
+            }
+
+            // Show all submissions (default view)
+            function showAllSubmissions(submissionsByLevel) {
+                const submissionsTable = document.createElement('table');
+                submissionsTable.className = 'min-w-full bg-white border border-gray-300';
+                submissionsTable.id = 'submissionsTable';
+                // Add table header
+                submissionsTable.innerHTML = `
+                    <thead>
+                        <tr>
+                            <th class="border px-4 py-2">Index Number</th>
+                            <th class="border px-4 py-2">Student Name</th>
+                            <th class="border px-4 py-2">Assignment Title</th>
+                            <th class="border px-4 py-2">File</th>
+                            <th class="border px-4 py-2">Uploaded At</th>
+                            <th class="border px-4 py-2">Status</th>
+                        </tr>
+                    </thead>
+                `;
+
+                const tbody = document.createElement('tbody');
+                submissionsTable.appendChild(tbody);
+
+                const levels = ['100', '200', '300', '400'];
+                let hasSubmissions = false;
+
+                levels.forEach(level => {
+                    const submissions = submissionsByLevel[level] || [];
+                    if (submissions.length > 0) {
+                        hasSubmissions = true;
+
+                        // Add level header
+                        const headerRow = document.createElement('tr');
+                        headerRow.className = 'bg-blue-100';
+                        headerRow.innerHTML = `
+                            <td colspan="6" class="border px-4 py-2 font-semibold">
+                                Level ${level} - ${submissions.length} submission(s)
+                            </td>
+                        `;
+                        tbody.appendChild(headerRow);
+
+                        // Add submissions for this level
+                        submissions.forEach((submission) => {
+                            const row = document.createElement('tr');
+                            const isLate = submission.is_late ? 'Late' : 'On Time';
+                            const statusClass = submission.is_late ? 'text-red-600 font-semibold' : 'text-green-600';
+                            row.innerHTML = `
+                                <td class="border px-4 py-2">${submission.student_index}</td>
+                                <td class="border px-4 py-2">${submission.student_name}</td>
+                                <td class="border px-4 py-2">${submission.assignment_title}</td>
+                                <td class="border px-4 py-2">
+                                    <a href="uploads/student_assignments/${submission.filename}" target="_blank" rel="noopener noreferrer">
+                                        ${submission.filename}
+                                    </a>
+                                </td>
+                                <td class="border px-4 py-2">${new Date(submission.uploaded_at).toLocaleString()}</td>
+                                <td class="border px-4 py-2 ${statusClass}">${isLate}</td>
+                            `;
+                            tbody.appendChild(row);
+                        });
+                    }
+                });
+
+                if (!hasSubmissions) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="border px-4 py-2 text-center text-gray-500">
+                                No student submissions yet
+                            </td>
+                        </tr>
+                    `;
+                }
+
+                document.getElementById('submissionsList').appendChild(submissionsTable);
+
+                // Set first tab as active if there are submissions
+                const firstLevelWithSubmissions = levels.find(level => submissionsByLevel[level]?.length > 0);
+                if (firstLevelWithSubmissions) {
+                    document.querySelector(`.level-tab[data-level="${firstLevelWithSubmissions}"]`).classList.add('bg-blue-500', 'text-white');
+                }
+            }
+
+
+
+            // Navigation functionality
+            const sections = ['dashboardSection', 'materialsSection', 'submissionsSection', 'assignmentsSection', 'knowledgeBaseSection', 'chatbotSection'];
+            const menuItems = document.querySelectorAll('.sidebar-menu .menu-item');
+
+            function showSection(sectionId) {
+                sections.forEach(id => {
+                    const section = document.getElementById(id);
+                    if (section) {
+                        section.style.display = id === sectionId ? 'block' : 'none';
+                    }
+                });
+            }
+
+            function setActiveMenuItem(activeId) {
+                menuItems.forEach(item => {
+                    item.classList.remove('active');
+                });
+                const activeItem = document.getElementById(activeId);
+                if (activeItem) {
+                    activeItem.classList.add('active');
+                }
+            }
+
+            menuItems.forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = item.id;
+                    let sectionId;
+                    switch (targetId) {
+                        case 'dashboardLink':
+                            sectionId = 'dashboardSection';
+                            break;
+                        case 'materialsLink':
+                            sectionId = 'materialsSection';
+                            break;
+                        case 'submissionsLink':
+                            sectionId = 'submissionsSection';
+                            break;
+                        case 'assignmentsLink':
+                            sectionId = 'assignmentsSection';
+                            break;
+                        case 'knowledgeBaseLink':
+                            sectionId = 'knowledgeBaseSection';
+                            break;
+                        case 'chatbotLink':
+                            sectionId = 'chatbotSection';
+                            break;
+                        default:
+                            return;
+                    }
+                    showSection(sectionId);
+                    setActiveMenuItem(targetId);
+                    // Fetch data when showing sections
+                    if (sectionId === 'materialsSection') fetchMaterials();
+                    else if (sectionId === 'assignmentsSection') fetchAssignments();
+                    else if (sectionId === 'submissionsSection') fetchSubmissions();
+                    else if (sectionId === 'dashboardSection') {
+                        fetchMaterials();
+                        fetchAssignments();
+                        fetchSubmissions();
+                    }
+                });
+            });
+
+            // Show dashboard by default and fetch data
+            showSection('dashboardSection');
+            setActiveMenuItem('dashboardLink');
+            fetchMaterials();
+            fetchAssignments();
+            fetchSubmissions();
+
+            // Handle course material form submission
+            const courseMaterialForm = document.getElementById('courseMaterialForm');
+            if (courseMaterialForm) {
+                courseMaterialForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const formData = new FormData(courseMaterialForm);
+                    fetch('upload_material.php', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('Material uploaded successfully');
+                            courseMaterialForm.reset();
+                            fetchMaterials();
+                        } else {
+                            alert('Failed to upload material: ' + (data.message || 'Unknown error'));
+                        }
+                    })
+                    .catch(err => {
+                        alert('Error uploading material: ' + err.message);
+                    });
+                });
+            }
+
+            // Handle assignment form submission
+            const assignmentForm = document.getElementById('assignmentForm');
+            if (assignmentForm) {
+                assignmentForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const formData = new FormData(assignmentForm);
+                    fetch('upload_assignment.php', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('Assignment uploaded successfully');
+                            assignmentForm.reset();
+                            fetchAssignments();
+                        } else {
+                            alert('Failed to upload assignment: ' + (data.message || 'Unknown error'));
+                        }
+                    })
+                    .catch(err => {
+                        alert('Error uploading assignment: ' + err.message);
+                    });
+                });
+            }
+        });
+
+
+
+
+
+
+    </script>
+</body>
+</html>
+

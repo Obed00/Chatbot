@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Login</title>
+  <link rel="stylesheet" href="lec.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+</head>
+<body>
+   <div class="login-container">
+        <div class="login-header">
+            <div class="lecturer-logo">
+                <i class="fas fa-chalkboard-teacher"></i>
+            </div>
+            <h1>Lecturer Portal</h1>
+            <p>ACES & ELESA Faculty Access</p>
+        </div>
+        
+        <div class="login-form">
+            <!-- Login Form -->
+            <form id="loginForm" action="login.php" method="POST">
+
+                <div class="form-group">
+                    <label for="lecturerId">Lecturer ID</label>
+                    <input type="text" id="lecturerId" name="lecturerId" class="form-control" placeholder="Enter your lecturer ID" required>
+                    <div class="error-message" id="idError"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required>
+                    <i class="fas fa-eye password-toggle" id="togglePassword"></i>
+                    <div class="error-message" id="passwordError"></div>
+                </div>
+                
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Sign In</button>
+                   <p>Don't have an account? <a href="sign_up.html">sign up</a></p>
+                </div>
+            </form>
+            <script>
+                const form = document.getElementById('loginForm');
+                form.addEventListener('submit', function(event) {
+                    event.preventDefault();
+                    const lecturerId = document.getElementById('lecturerId').value.trim();
+                    const password = document.getElementById('password').value;
+                    fetch('login.php', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded'
+                        },
+                        body: new URLSearchParams({
+                            lecturerId: lecturerId,
+                            password: password
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            window.location.href = 'interface_lecturer.html';
+                        } else {
+                            alert(data.message || 'Login failed');
+                        }
+                    })
+                    .catch(error => {
+                        alert('Error: ' + error.message);
+                    });
+                });
+            </script>
+            </div>
+        </div> 
+</body>
+</html>
